@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Visual Effect</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: black;
+      overflow: hidden;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: red;
+      opacity: 0;
+      z-index: 999999;
+      pointer-events: none;
+    }
+
+    #hint {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-family: Arial, sans-serif;
+      font-size: 18px;
+      background: rgba(0,0,0,0.6);
+      z-index: 1000000;
+      text-align: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="overlay"></div>
+  <div id="hint">
+    Tap / Click anywhere to continue
+  </div>
+
+  <script>
+    const overlay = document.getElementById("overlay");
+    const hint = document.getElementById("hint");
+
+    let opacity = 0;
+    let direction = 1;
+    let running = true;
+
+    function flicker() {
+      if (!running) return;
+
+      opacity += direction * 0.08; // STRONG + FAST
+
+      if (opacity >= 0.9) direction = -1;
+      if (opacity <= 0.1) direction = 1;
+
+      overlay.style.opacity = opacity.toFixed(2);
+      requestAnimationFrame(flicker);
+    }
+
+    // Auto-start effect immediately
+    flicker();
+
+    // Fullscreen on first interaction
+    function enterFullscreen() {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      }
+      hint.style.display = "none";
+      document.removeEventListener("click", enterFullscreen);
+      document.removeEventListener("touchstart", enterFullscreen);
+    }
+
+    document.addEventListener("click", enterFullscreen);
+    document.addEventListener("touchstart", enterFullscreen);
+
+    // Stop effect when tab is hidden or closed
+    function stopEffect() {
+      running = false;
+      overlay.style.opacity = "0";
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopEffect();
+    });
+
+    window.addEventListener("beforeunload", stopEffect);
+  </script>
+
+</body>
+</html>
